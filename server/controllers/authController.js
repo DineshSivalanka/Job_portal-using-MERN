@@ -1,5 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
 const generateToken = (user) => {
@@ -12,6 +13,8 @@ const generateToken = (user) => {
 
 exports.register = async (req, res) => {
   try {
+    console.log('DEBUG register body:', req.body);
+    console.log('Mongoose readyState:', mongoose.connection.readyState);
     const { fullName, email, password, role } = req.body;
 
     if (!fullName || !email || !password) {
@@ -46,8 +49,10 @@ exports.register = async (req, res) => {
       token: generateToken(user),
     });
   } catch (error) {
+    console.error('REGISTER ERROR:', error);
     res.status(500).json({
       message: error.message,
+      stack: error.stack,
     });
   }
 };
